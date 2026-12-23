@@ -371,18 +371,27 @@ func main() {
 			klog.Fatalf("Failed to create informer resolver: %v", err)
 		}
 		resolvers := []podinfo.IPResolver{informerResolver}
-		var localResolver podinfo.LocalResolver
+		var (
+			localResolver podinfo.LocalResolver
+			nriIPResolver *nri.NRIResolver
+		)
 
 		// Create an NRI Pod IP resolver if enabled, since NRI connects to the container runtime
 		// the Pod and IP information is provided at the time the Pod Sandbox is created and before
 		// the containers start running, so policies can be enforced without race conditions.
 		if !disableNRI {
-			nriIPResolver, err := nri.NewNRIResolver(ctx, nodeName, nsInformer)
+			r, err := nri.NewNRIResolver(ctx, nodeName, nsInformer)
 			if err != nil {
 				klog.Infof("failed to create NRI plugin, using apiserver information only: %v", err)
 			} else {
-				localResolver = nriIPResolver
+				nriIPResolver = r
+				localResolver = r
 			}
+		}
+
+		localPodInformer, err := podinfo.NewLocalPodInformer(podInformer, localResolver)
+		if err != nil {
+			klog.Fatalf("Failed to create local pod informer: %v", err)
 		}
 
 		// Create the pod info provider to obtain the Pod information
@@ -413,11 +422,12 @@ func main() {
 		evaluators = append(evaluators, networkpolicy.NewStandardNetworkPolicy(
 			nodeName,
 			nsInformer,
-			podInformer,
+			localPodInformer,
 			networkPolicyInfomer,
 		))
 
 		policyEngine := networkpolicy.NewPolicyEngine(podInfoProvider, evaluators)
+		policyEngine.SetNodeName(nodeName)
 
 		// Start dataplane controller
 		networkPolicyController, err := dataplane.NewController(
@@ -434,6 +444,16 @@ func main() {
 				utilruntime.HandleError(fmt.Errorf("dataplane controller failed: %w", err))
 			}
 		}()
+		if nriIPResolver != nil {
+			syncSets := func(syncCtx context.Context) {
+				if err := networkPolicyController.SyncPodIPSets(syncCtx); err != nil {
+					klog.ErrorS(err, "syncing nftables pod IP sets failed")
+				}
+			}
+			nriIPResolver.SetOnChange(syncSets)
+			// Catch any sandbox change that raced between initial sync and SetOnChange.
+			syncSets(ctx)
+		}
 	}
 
 	// start conntrack metrics agent
