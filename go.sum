@@ -214,8 +214,8 @@ k8s.io/utils v0.0.0-20261023123148-ca04ba58ecab h1:pjQrNLaF//ytZtWwCAHtW+pqwSKjt
 k8s.io/utils v0.0.0-20261023123148-ca04ba58ecab/go.mod h1:DdQ0BJxlQtuMlKDqdg7X5IMMQCXIk2b3d1/4M9OhUYo=
 sigs.k8s.io/json v0.0.0-20250730193827-2d320260d730 h1:IpInykpT6ceI+QxKBbEflcR5EXP7sU1kvOlxwZh5txg=
 sigs.k8s.io/json v0.0.0-20250730193827-2d320260d730/go.mod h1:mdzfpAEoE6DHQEN0uh9ZbOCuHbLK5wOm7dK4ctXE9Tg=
-sigs.k8s.io/kube-network-policies v1.1.3 h1:rpmyVeF4CRsyZxgKtk2NzoQGgQ0iu3Y0ROgfYCDrGzE=
-sigs.k8s.io/kube-network-policies v1.1.3/go.mod h1:VjQwcr8khQ/eI/2/J2EwOgho3LvUkPIlclH0BFLWyb0=
+sigs.k8s.io/kube-network-policies v1.2.0 h1:jhsrCMKoE7kiErJ6/yyRdspIVjPUNsB6MkyKUUOB88I=
+sigs.k8s.io/kube-network-policies v1.2.0/go.mod h1:cCgKDnENTmc8uTHa3fFEFz2ITWOo47+UAxUIpomDB7o=
 sigs.k8s.io/randfill v1.0.0 h1:JfjMILfT8A6RbawdsK2JXGBR5AQVfd+9TbzrlneTyrU=
 sigs.k8s.io/randfill v1.0.0/go.mod h1:XeLlZ/jmk4i1HRopwe7/aU3H5n1zNUcX6TM94b3QxOY=
 sigs.k8s.io/structured-merge-diff/v7 v7.0.1 h1:mjAf8oNt6P6M9/uHoZLY2x/iQj/U5YFe0ke1VL/XjeY=
